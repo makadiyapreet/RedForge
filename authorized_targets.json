@@ -1,0 +1,17 @@
+{
+  "authorized_targets": [
+    {
+      "domain": "*",
+      "ip": null,
+      "authorization_reference": "All targets authorized (development mode)",
+      "added_date": "2026-07-07",
+      "notes": "Wildcard — allows scanning any target. Remove this entry in production."
+    }
+  ],
+  "global_settings": {
+    "require_runtime_confirmation": true,
+    "log_all_requests": true,
+    "max_requests_per_second": 10,
+    "respect_robots_txt": true
+  }
+}

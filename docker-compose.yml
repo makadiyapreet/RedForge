@@ -1,0 +1,53 @@
+version: "3.8"
+
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./authorized_targets.json:/app/authorized_targets.json
+      - ./config:/app/config
+      - redforge-data:/app/data
+      - redforge-reports:/app/reports/output
+      - redforge-evidence:/app/evidence
+    env_file:
+      - .env
+    environment:
+      - DATABASE_URL=sqlite+aiosqlite:///./data/redforge.db
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    ports:
+      - "5173:80"
+    environment:
+      - VITE_API_URL=http://localhost:8000
+    depends_on:
+      backend:
+        condition: service_healthy
+    restart: unless-stopped
+
+  # Optional: Bundled vulnerable app for demo/testing
+  # Uncomment to include DVWA as a built-in scan target
+  # dvwa:
+  #   image: vulnerables/web-dvwa:latest
+  #   ports:
+  #     - "8080:80"
+  #   environment:
+  #     - MYSQL_PASSWORD=p@ssw0rd
+  #   restart: unless-stopped
+
+volumes:
+  redforge-data:
+  redforge-reports:
+  redforge-evidence:

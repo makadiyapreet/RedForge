@@ -1,0 +1,76 @@
+{
+  "profiles": {
+    "quick": {
+      "name": "Quick Scan",
+      "description": "Fast security check — critical vulnerabilities only",
+      "modules": ["sqli", "xss", "security_headers", "cors_misconfig", "clickjacking"],
+      "estimated_time": "1-2 minutes"
+    },
+    "standard": {
+      "name": "Standard Scan",
+      "description": "Balanced scan covering OWASP Top 10 essentials",
+      "modules": [
+        "sqli", "xss", "csrf", "cors_misconfig", "clickjacking",
+        "security_headers", "cookie_security", "open_redirect",
+        "directory_traversal", "tls_audit", "verbose_error_scanner",
+        "secrets_pattern_scanner", "default_credentials_checker"
+      ],
+      "estimated_time": "3-5 minutes"
+    },
+    "full": {
+      "name": "Full Scan",
+      "description": "Complete vulnerability assessment — all detection modules",
+      "modules": [
+        "sqli", "xss", "csrf", "jwt", "idor", "ssrf", "otp_bypass",
+        "cors_misconfig", "clickjacking", "security_headers", "cookie_security",
+        "open_redirect", "auth_bruteforce", "directory_traversal",
+        "crlf_injection", "http_method_tampering", "command_injection",
+        "xxe_scanner", "file_upload", "tls_audit",
+        "verbose_error_scanner", "secrets_pattern_scanner",
+        "default_credentials_checker", "graphql_introspection",
+        "api_versioning_scanner", "cache_poisoning_indicator",
+        "subdomain_takeover_checker", "dependency_scanner"
+      ],
+      "estimated_time": "5-10 minutes"
+    },
+    "recon_only": {
+      "name": "Reconnaissance Only",
+      "description": "Information gathering — no active vulnerability testing",
+      "modules": [
+        "tech_fingerprint", "subdomain_enum", "endpoint_discovery",
+        "wayback_recon", "git_leak_scanner", "dns_recon",
+        "robots_sitemap", "cms_detector", "port_scanner",
+        "email_harvester", "waf_detector", "shodan"
+      ],
+      "estimated_time": "2-4 minutes"
+    },
+    "full_with_recon": {
+      "name": "Full + Recon",
+      "description": "Complete assessment with reconnaissance — maximum coverage",
+      "modules": "all",
+      "estimated_time": "8-15 minutes"
+    },
+    "api_security": {
+      "name": "API Security",
+      "description": "Focused on API-specific vulnerabilities",
+      "modules": [
+        "sqli", "xss", "csrf", "jwt", "idor", "ssrf",
+        "cors_misconfig", "security_headers",
+        "graphql_introspection", "api_versioning_scanner",
+        "secrets_pattern_scanner", "auth_bruteforce"
+      ],
+      "estimated_time": "3-5 minutes"
+    },
+    "passive": {
+      "name": "Passive Scan",
+      "description": "Detection-only modules — no active exploitation attempts",
+      "modules": [
+        "security_headers", "cookie_security", "tls_audit",
+        "verbose_error_scanner", "secrets_pattern_scanner",
+        "default_credentials_checker", "dependency_scanner",
+        "cors_misconfig", "clickjacking"
+      ],
+      "estimated_time": "2-3 minutes"
+    }
+  }
+}
