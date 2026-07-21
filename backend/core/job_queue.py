@@ -61,7 +61,7 @@ class JobQueue:
     - Supports configurable parallelism
     """
 
-    def __init__(self, max_concurrent: int = 3, max_parallel_modules: int = 3):
+    def __init__(self, max_concurrent: int = 3, max_parallel_modules: int = 8):
         self._jobs: dict[str, ScanJob] = {}
         self._max_concurrent = max_concurrent
         self._max_parallel_modules = max_parallel_modules
@@ -151,7 +151,7 @@ class JobQueue:
                 # Run modules with controlled parallelism
                 module_semaphore = asyncio.Semaphore(self._max_parallel_modules)
 
-                async def run_module(module_name: str):
+                async def run_single_module(module_name: str, shared_engine=None):
                     async with module_semaphore:
                         progress = job.module_progress[module_name]
                         progress.status = "running"
@@ -163,7 +163,7 @@ class JobQueue:
                         })
 
                         try:
-                            findings = await module_runner(job, module_name)
+                            findings = await module_runner(job, module_name, shared_engine)
                             progress.status = "completed"
                             progress.progress = 1.0
                             progress.findings_count = len(findings)
@@ -196,8 +196,22 @@ class JobQueue:
                                 "error": str(e),
                             })
 
-                # Execute all modules
-                await asyncio.gather(*[run_module(mod) for mod in job.modules])
+                # Execute all modules with shared engine
+                # Import here to avoid circular import
+                from backend.core.request_engine import RequestEngine
+                from backend.config import settings
+
+                shared_engine = RequestEngine(
+                    rate_limit=settings.max_requests_per_second,
+                    timeout=15,  # Optimized: lower timeout for speed
+                    max_retries=1,  # Optimized: fewer retries for speed
+                    proxy=settings.http_proxy,
+                )
+                try:
+                    await shared_engine.start()
+                    await asyncio.gather(*[run_single_module(mod, shared_engine) for mod in job.modules])
+                finally:
+                    await shared_engine.close()
 
                 # Check if any modules failed
                 failed_modules = [

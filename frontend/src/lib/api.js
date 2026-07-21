@@ -50,8 +50,20 @@ class ApiClient {
   }
   getReportDownloadUrl(id) { return `${this.baseUrl}/api/reports/${id}/download`; }
 
-  // Modules
+  // Modules & Profiles
   getModules() { return this.request('/api/modules'); }
+  getScanProfiles() { return this.request('/api/scan-profiles'); }
+
+  // All Findings (cross-scan)
+  getAllFindings(params = {}) {
+    const query = new URLSearchParams(params).toString();
+    return this.request(`/api/findings${query ? `?${query}` : ''}`);
+  }
+
+  // Scan Comparison
+  compareScans(scanIdA, scanIdB) {
+    return this.request(`/api/scans/compare/${scanIdA}/${scanIdB}`);
+  }
 
   // Dashboard
   getDashboardStats() { return this.request('/api/dashboard/stats'); }

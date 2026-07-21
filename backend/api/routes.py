@@ -46,6 +46,15 @@ async def create_target(target: TargetCreate, db: AsyncSession = Depends(get_db)
     audit = AuditLog(action="TARGET_ADDED", target=target.domain, details=target.authorization_reference)
     db.add(audit)
 
+    # Add to scope guard
+    from backend.main import scope_guard
+    scope_guard.add_target(
+        domain=target.domain,
+        authorization_reference=target.authorization_reference,
+        ip=target.ip,
+        notes=target.notes,
+    )
+
     return db_target.to_dict()
 
 
@@ -576,6 +585,58 @@ async def get_all_findings(
     result = await db.execute(query)
     findings = result.scalars().all()
     return [f.to_dict() for f in findings]
+
+
+# ══════════════════════════════════════════════════════════════════════
+# SCAN COMPARISON (DIFF) ENDPOINT
+# ══════════════════════════════════════════════════════════════════════
+
+@router.get("/scans/compare/{scan_id_a}/{scan_id_b}")
+async def compare_scans(scan_id_a: int, scan_id_b: int, db: AsyncSession = Depends(get_db)):
+    """Compare findings between two scans to show new, fixed, and unchanged."""
+    result_a = await db.execute(
+        select(Scan).options(selectinload(Scan.target), selectinload(Scan.findings))
+        .where(Scan.id == scan_id_a)
+    )
+    result_b = await db.execute(
+        select(Scan).options(selectinload(Scan.target), selectinload(Scan.findings))
+        .where(Scan.id == scan_id_b)
+    )
+
+    scan_a = result_a.scalar_one_or_none()
+    scan_b = result_b.scalar_one_or_none()
+
+    if not scan_a or not scan_b:
+        raise HTTPException(status_code=404, detail="One or both scans not found")
+
+    def fingerprint(f):
+        return f"{f.module}::{f.title}"
+
+    findings_a = {fingerprint(f): f.to_dict() for f in scan_a.findings}
+    findings_b = {fingerprint(f): f.to_dict() for f in scan_b.findings}
+
+    keys_a = set(findings_a.keys())
+    keys_b = set(findings_b.keys())
+
+    new_findings = [findings_b[k] for k in keys_b - keys_a]
+    fixed_findings = [findings_a[k] for k in keys_a - keys_b]
+    unchanged = [findings_b[k] for k in keys_a & keys_b]
+
+    sev_order = {"critical": 0, "high": 1, "medium": 2, "low": 3, "info": 4}
+    return {
+        "scan_a": scan_a.to_dict(),
+        "scan_b": scan_b.to_dict(),
+        "summary": {
+            "new": len(new_findings),
+            "fixed": len(fixed_findings),
+            "unchanged": len(unchanged),
+            "total_a": len(findings_a),
+            "total_b": len(findings_b),
+        },
+        "new_findings": sorted(new_findings, key=lambda f: sev_order.get(f.get("severity", "info"), 4)),
+        "fixed_findings": sorted(fixed_findings, key=lambda f: sev_order.get(f.get("severity", "info"), 4)),
+        "unchanged": unchanged,
+    }
 
 
 # ══════════════════════════════════════════════════════════════════════

@@ -12,7 +12,7 @@ from fastapi import FastAPI, WebSocket, WebSocketDisconnect
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import select
 
-from backend.config import settings
+from backend.config import settings, validate_config
 from backend.database.database import init_db, async_session
 from backend.database.models import Scan, Finding, Evidence, AuditLog
 from backend.core.request_engine import RequestEngine
@@ -20,6 +20,7 @@ from backend.core.session_manager import SessionManager
 from backend.core.scope_guard import ScopeGuard
 from backend.core.plugin_loader import PluginLoader
 from backend.core.job_queue import JobQueue, ScanJob
+from backend.core.notifications import notification_engine
 
 # ── Logging ────────────────────────────────────────────────────────────
 logging.basicConfig(
@@ -167,6 +168,16 @@ async def on_scan_event(event_type: str, data: dict):
                     db.add(audit)
                     await db.commit()
 
+            # Send notifications
+            job = job_queue.get_job(job_id)
+            await notification_engine.notify_scan_completed({
+                "target": job.target_domain if job else "Unknown",
+                "status": "COMPLETED" if event_type == "scan_completed" else "FAILED",
+                "total_findings": data.get("total_findings", 0),
+                "duration_seconds": data.get("duration_seconds", 0),
+                "job_id": job_id,
+            })
+
         except Exception as e:
             logger.error("Failed to persist scan completion: %s", e)
 
@@ -176,9 +187,11 @@ job_queue.on_event(on_scan_event)
 
 
 # ── Module Runner ──────────────────────────────────────────────────────
-async def run_module(job: ScanJob, module_name: str) -> list[dict]:
+async def run_module(job: ScanJob, module_name: str, shared_engine: RequestEngine = None) -> list[dict]:
     """Execute a single scan module within a job context."""
-    request_engine = RequestEngine(
+    # Use shared engine if provided, otherwise create a new one
+    own_engine = shared_engine is None
+    request_engine = shared_engine or RequestEngine(
         rate_limit=settings.max_requests_per_second,
         timeout=settings.request_timeout,
         proxy=settings.http_proxy,
@@ -192,34 +205,39 @@ async def run_module(job: ScanJob, module_name: str) -> list[dict]:
         target_url = "https://" + target_url
 
     try:
-        async with request_engine:
-            module_instance = plugin_loader.create_module_instance(
-                module_name, request_engine, session_manager, scope_guard
-            )
-            if not module_instance:
-                logger.error("Module not found: %s", module_name)
-                return []
+        if own_engine:
+            await request_engine.start()
 
-            # Validate target is still in scope
-            scope_guard.validate_url(target_url)
+        module_instance = plugin_loader.create_module_instance(
+            module_name, request_engine, session_manager, scope_guard
+        )
+        if not module_instance:
+            logger.error("Module not found: %s", module_name)
+            return []
 
-            logger.info("Running module '%s' against %s", module_name, target_url)
-            findings = await module_instance.run(target_url, job.config)
+        # Validate target is still in scope
+        scope_guard.validate_url(target_url)
 
-            # Calculate CVSS scores for findings
-            from backend.reporting.cvss_scorer import CVSSScorer
-            scorer = CVSSScorer()
-            for finding in findings:
-                if finding.get("cvss_vector"):
-                    finding["cvss_score"] = scorer.calculate_score(finding["cvss_vector"])
-                elif finding.get("severity"):
-                    finding["cvss_score"] = scorer.severity_to_score(finding["severity"])
+        logger.info("Running module '%s' against %s", module_name, target_url)
+        findings = await module_instance.run(target_url, job.config)
 
-            return findings
+        # Calculate CVSS scores for findings
+        from backend.reporting.cvss_scorer import CVSSScorer
+        scorer = CVSSScorer()
+        for finding in findings:
+            if finding.get("cvss_vector"):
+                finding["cvss_score"] = scorer.calculate_score(finding["cvss_vector"])
+            elif finding.get("severity"):
+                finding["cvss_score"] = scorer.severity_to_score(finding["severity"])
+
+        return findings
 
     except Exception as e:
         logger.error("Module '%s' failed: %s", module_name, e)
         raise
+    finally:
+        if own_engine and request_engine._client:
+            await request_engine.close()
 
 
 # ── Public API Functions for Routes ────────────────────────────────────
@@ -262,7 +280,8 @@ async def lifespan(app: FastAPI):
     logger.info("═" * 60)
 
     await init_db()
-    logger.info("Database initialized")
+    validate_config()
+    logger.info("Database initialized, config validated")
 
     # Mark orphaned scans from previous server runs as interrupted
     try:
@@ -286,6 +305,10 @@ async def lifespan(app: FastAPI):
     logger.info("Loaded %d scan modules: %s", len(modules), list(modules.keys()))
 
     logger.info("Scope guard loaded with %d authorized targets", len(scope_guard.get_authorized_targets()))
+
+    # Configure notifications from environment
+    notification_engine.configure_from_env()
+
     logger.info("RedForge ready.")
 
     yield

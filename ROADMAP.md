@@ -12,7 +12,7 @@
 
 ---
 
-## ✅ Current Foundation (v1.3.0)
+## ✅ Current Foundation (v1.4.0)
 
 | Feature | Status |
 |---------|--------|
@@ -32,6 +32,12 @@
 | Finding workflow (status, assignment, notes) | ✅ Shipped |
 | Scan profiles (7 presets) | ✅ Shipped |
 | pytest suite (15 tests) + GitHub Actions CI | ✅ Shipped |
+| CLI companion tool (`redforge_cli.py`) | ✅ Shipped |
+| Notifications (Slack, Telegram, Discord, Webhook) | ✅ Shipped |
+| Keyboard shortcuts (vim-style navigation) | ✅ Shipped |
+| Scan comparison / diff reports | ✅ Shipped |
+| Shared connection pool + 8x parallel modules | ✅ Shipped |
+| Config validation (fail-fast on startup) | ✅ Shipped |
 
 ---
 
@@ -46,8 +52,8 @@
 | ~~🥉 3~~ | ~~pytest + CI badge~~ | ✅ Done |
 | ~~4~~ | ~~Finding workflow (status, false-positive, assignment)~~ | ✅ Done |
 | 5 | Compliance mapping + executive summary in reports | Enterprise readiness |
-| 6 | Notifications (Slack/Telegram) | Real-world integration |
-| 7 | CLI companion tool | CI/CD and power-user support |
+| ~~6~~ | ~~Notifications (Slack/Telegram)~~ | ✅ Done |
+| ~~7~~ | ~~CLI companion tool~~ | ✅ Done |
 | 8 | Everything else as time allows | Incremental improvement |
 
 ---
@@ -460,7 +466,7 @@ Generate compliance-ready reports for:
 ## 7.4 Advanced Reporting Features
 
 - [ ] Remediation SLA suggestions (Critical = 7d, High = 30d, Medium = 90d, Low = best-effort)
-- [ ] Diff reports — compare two scans, highlight new/fixed/regressed findings
+- [x] Diff reports — compare two scans, highlight new/fixed/regressed findings
 - [ ] Report versioning — v1, v2, v3 as remediation progresses
 - [ ] Multi-format batch export
 
@@ -541,16 +547,16 @@ Open → Confirmed → In Progress → Resolved → Verified
 
 # PHASE 11 — Notifications & Integrations
 
-- [ ] Slack webhook on critical findings
-- [ ] Telegram bot alerts
+- [x] Slack webhook on critical findings
+- [x] Telegram bot alerts
 - [ ] Email digest (daily/weekly summary)
 - [ ] Jira ticket creation from findings
 - [ ] Linear ticket creation
 - [ ] ServiceNow integration
 - [ ] PagerDuty alerting
-- [ ] Generic webhook system (any external service)
+- [x] Generic webhook system (any external service)
 - [ ] Microsoft Teams notifications
-- [ ] Discord webhook
+- [x] Discord webhook
 
 ---
 
@@ -593,10 +599,10 @@ Correlate findings with global threat data:
 - [ ] Redis caching layer
 - [ ] RabbitMQ/Redis message queue
 - [ ] Result caching for repeated scans
-- [ ] Parallel module execution
+- [x] Parallel module execution
 - [ ] Intelligent rate limiting per target
 - [ ] Resume interrupted scans
-- [ ] Connection pooling optimization
+- [x] Connection pooling optimization
 - [ ] Virtual scrolling for 1000+ findings
 - [ ] Lazy loading for large datasets
 
@@ -644,10 +650,10 @@ Correlate findings with global threat data:
 - [ ] JavaScript module API
 - [ ] Custom scanner templates
 - [ ] Custom report templates
-- [ ] Webhook support (generic event system)
+- [x] Webhook support (generic event system)
 - [x] REST API (FastAPI — surface Swagger/ReDoc prominently)
 - [ ] GraphQL API
-- [ ] CLI companion tool (`redforge scan --target x --modules sqli,jwt`)
+- [x] CLI companion tool (`redforge scan --target x --modules sqli,jwt`)
 - [ ] Config-as-code (YAML scan profiles, version-controlled)
 - [ ] Postman collection for API
 
@@ -658,7 +664,7 @@ Correlate findings with global threat data:
 - [ ] Designed empty states ("No scans yet" with CTA)
 - [ ] Request/response diff viewer (side-by-side) in Finding Detail
 - [ ] Global search across targets, findings, reports
-- [ ] Keyboard shortcuts (n = new scan, f = findings)
+- [x] Keyboard shortcuts (vim-style: g+d, g+n, g+f navigation + ? help)
 - [ ] Mobile-responsive dashboard (read-only views)
 - [ ] Guided onboarding wizard for first-time users
 - [ ] Interactive tutorials
@@ -683,7 +689,7 @@ Correlate findings with global threat data:
 - [ ] One-click deploy button (Render/Railway/Fly.io) for live demo
 - [ ] PostgreSQL migration guide (SQLite dev → Postgres prod)
 - [ ] Horizontal scaling docs (how `job_queue.py` extends to Celery+Redis)
-- [ ] Environment-based config validation (fail fast with clear errors)
+- [x] Environment-based config validation (fail fast with clear errors)
 - [ ] Kubernetes Helm chart
 - [ ] Docker multi-stage build optimization
 

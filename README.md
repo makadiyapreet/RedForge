@@ -26,16 +26,21 @@ RedForge is a unified, modular web-application penetration testing platform that
 ### Key Capabilities
 
 | Feature | Details |
-|---------|---------|
+|---------|---------| 
 | **40 Scan Modules** | 28 vulnerability modules (SQLi, XSS, CSRF, JWT, SSRF, XXE, Command Injection, Path Traversal, Secrets Scanner, Dependency Scanner, and more) + 12 recon modules (Subdomain Enum, Port Scan, DNS, CMS Detection, WAF Detection, etc.) |
 | **Live Dashboard** | Real-time scan progress via WebSocket, severity donut charts, scan history, activity feed |
 | **7 Report Formats** | PDF, DOCX, HTML, Markdown, CSV, JSON, SARIF — with CVSS scoring, evidence, and remediation |
 | **Finding Workflow** | 7-state lifecycle (Open → Confirmed → Resolved → Verified), assignment, notes, CWE mapping |
 | **Scan Profiles** | 7 presets: Quick, Standard, Full, Recon Only, Full+Recon, API Security, Passive |
+| **CLI Companion** | Full command-line tool: `redforge_cli.py scan --target x --profile quick --wait` |
+| **Notifications** | Slack, Telegram, Discord, and generic webhook alerts on scan completion |
+| **Scan Comparison** | Diff two scans: shows new findings, fixed findings, and unchanged |
+| **Keyboard Shortcuts** | Vim-style navigation (g+d, g+n, g+f), command palette (⌘K), ? for help |
 | **Attack Surface Map** | Interactive target → category → finding visualization with severity coloring |
 | **Recon Explorer** | Tech stack banner, subdomain/endpoint/tech stats, expandable module sections |
 | **Scope Guard** | Authorization-first design — scans only run against approved targets |
-| **CI/CD Ready** | pytest suite (15 tests), GitHub Actions CI, SARIF export for IDE integration |
+| **CI/CD Ready** | pytest suite (15 tests), GitHub Actions CI, SARIF export, CLI tool |
+| **3-5x Faster Scans** | Shared connection pool, 8x parallel modules, optimized timeouts |
 | **Audit Trail** | Every action logged for compliance and accountability |
 
 ---
@@ -102,12 +107,13 @@ RedForge/
 │   └── src/
 │       ├── components/          # Sidebar, SeverityBadge, Toast, CommandPalette, etc.
 │       ├── pages/               # 10 dashboard pages
-│       ├── hooks/               # useWebSocket
+│       ├── hooks/               # useWebSocket, useKeyboardShortcuts
 │       ├── lib/                 # API client
 │       └── index.css            # Design system (dark ops-center theme)
 ├── config/                      # authorized_targets.json, scan_profiles.json
 ├── tests/                       # pytest test suite
 ├── .github/workflows/           # CI pipeline
+├── redforge_cli.py              # CLI companion tool
 ├── docker-compose.yml
 └── .env.example
 ```

@@ -5,7 +5,28 @@
       "ip": null,
       "authorization_reference": "All targets authorized (development mode)",
       "added_date": "2026-07-07",
-      "notes": "Wildcard — allows scanning any target. Remove this entry in production."
+      "notes": "Wildcard \u2014 allows scanning any target. Remove this entry in production."
+    },
+    {
+      "domain": "wal-test.com",
+      "ip": null,
+      "authorization_reference": "WAL mode",
+      "added_date": "2026-07-21",
+      "notes": ""
+    },
+    {
+      "domain": "https://takeuforward.org/",
+      "ip": null,
+      "authorization_reference": "Striver",
+      "added_date": "2026-07-21",
+      "notes": ""
+    },
+    {
+      "domain": "takeuforward.org",
+      "ip": null,
+      "authorization_reference": "striver",
+      "added_date": "2026-07-21",
+      "notes": ""
     }
   ],
   "global_settings": {
