@@ -124,9 +124,10 @@ RedForge/
 
 ### Prerequisites
 
-- Python 3.11+
-- Node.js 18+
+- Python 3.11–3.13 (⚠️ Python 3.14 is **not supported** — breaks pydantic/FastAPI)
+- Node.js 22 LTS (⚠️ Node 26+ causes Vite/esbuild dependency bundling to hang)
 - pip / npm
+- [nvm](https://github.com/nvm-sh/nvm) (recommended for managing Node versions)
 
 ### 1. Clone & Setup
 
@@ -134,16 +135,19 @@ RedForge/
 git clone https://github.com/yourusername/RedForge.git
 cd RedForge
 
-# Backend
-cd backend
-python -m venv venv
-source venv/bin/activate   # Windows: venv\Scripts\activate
-pip install -r requirements.txt
+# Backend (use Python 3.13, NOT 3.14)
+python3.13 -m venv .venv
+source .venv/bin/activate   # Windows: .venv\Scripts\activate
+pip install -r backend/requirements.txt
 
-# Frontend
-cd ../frontend
+# Frontend (use Node 22 LTS via nvm)
+nvm install 22
+nvm use 22
+cd frontend
 npm install
 ```
+
+> 💡 **Tip:** A `.nvmrc` file is included. Run `nvm use` in the project root to auto-switch to the correct Node version.
 
 ### 2. Configure Environment
 
@@ -175,11 +179,14 @@ source .venv/bin/activate
 uvicorn backend.main:app --reload --host 0.0.0.0 --port 8000
 
 # Terminal 2 — Frontend
+nvm use 22        # ensure correct Node version
 cd frontend
 npm run dev
 ```
 
 > ⚠️ **Important:** Always run `uvicorn` from the **project root** (`RedForge/`), not from inside `backend/`. The imports use `backend.xxx` package paths.
+
+> ⚠️ **Node version:** If the frontend shows a blank page or Vite hangs on "bundling dependencies...", verify you're on Node 22 (`node --version`). Node 26+ is incompatible with Vite's esbuild optimizer.
 
 Open **http://localhost:5173** → Dashboard ready.
 
